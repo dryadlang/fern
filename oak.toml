@@ -1,0 +1,6 @@
+[package]
+name = "fern"
+version = "0.1.0"
+description = "A native web library for Dryad: server-side rendering with component templates"
+license = "MIT"
+dryad = ">=2.0.0"
