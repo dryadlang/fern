@@ -1,0 +1,120 @@
+=== interpreter, run 1
+greeting candidates agree: yes
+greeting A concat n=20000 bytes=2720000 ns_per_call=14912
+greeting B one-expression n=20000 bytes=2720000 ns_per_call=12343
+greeting C StringBuilder n=20000 bytes=2720000 ns_per_call=413198
+greeting D StringBuilder-reused n=20000 bytes=2720000 ns_per_call=276588
+greeting E raw-bytes n=20000 bytes=2720000 ns_per_call=20870
+greeting F array-join n=20000 bytes=2720000 ns_per_call=91622
+scaling concat k=10 n=200 bytes=32000 ns_per_call=9114
+scaling StringBuilder k=10 n=200 bytes=32000 ns_per_call=182656
+scaling raw-bytes k=10 n=200 bytes=32000 ns_per_call=17526
+scaling concat k=100 n=50 bytes=80000 ns_per_call=90532
+scaling StringBuilder k=100 n=50 bytes=80000 ns_per_call=1474199
+scaling raw-bytes k=100 n=50 bytes=80000 ns_per_call=169949
+scaling concat k=1000 n=10 bytes=160000 ns_per_call=1288723
+scaling StringBuilder k=1000 n=10 bytes=160000 ns_per_call=11714100
+scaling raw-bytes k=1000 n=10 bytes=160000 ns_per_call=1531577
+scaling concat k=10000 n=3 bytes=480000 ns_per_call=311706622
+scaling StringBuilder k=10000 n=3 bytes=480000 ns_per_call=117701609
+scaling raw-bytes k=10000 n=3 bytes=480000 ns_per_call=13911724
+=== vm, run 1
+greeting candidates agree: yes
+greeting A concat n=20000 bytes=2720000 ns_per_call=4693
+greeting B one-expression n=20000 bytes=2720000 ns_per_call=4148
+greeting C StringBuilder n=20000 bytes=2720000 ns_per_call=115425
+greeting D StringBuilder-reused n=20000 bytes=2720000 ns_per_call=66493
+greeting E raw-bytes n=20000 bytes=2720000 ns_per_call=5710
+greeting F array-join n=20000 bytes=2720000 ns_per_call=60137
+scaling concat k=10 n=200 bytes=32000 ns_per_call=8338
+scaling StringBuilder k=10 n=200 bytes=32000 ns_per_call=146758
+scaling raw-bytes k=10 n=200 bytes=32000 ns_per_call=9622
+scaling concat k=100 n=50 bytes=80000 ns_per_call=89354
+scaling StringBuilder k=100 n=50 bytes=80000 ns_per_call=1145443
+scaling raw-bytes k=100 n=50 bytes=80000 ns_per_call=134706
+scaling concat k=1000 n=10 bytes=160000 ns_per_call=2634048
+scaling StringBuilder k=1000 n=10 bytes=160000 ns_per_call=13238334
+scaling raw-bytes k=1000 n=10 bytes=160000 ns_per_call=871253
+scaling concat k=10000 n=3 bytes=480000 ns_per_call=484177509
+scaling StringBuilder k=10000 n=3 bytes=480000 ns_per_call=103591203
+scaling raw-bytes k=10000 n=3 bytes=480000 ns_per_call=6742954
+=== interpreter, run 2
+greeting candidates agree: yes
+greeting A concat n=20000 bytes=2720000 ns_per_call=2998
+greeting B one-expression n=20000 bytes=2720000 ns_per_call=2749
+greeting C StringBuilder n=20000 bytes=2720000 ns_per_call=83670
+greeting D StringBuilder-reused n=20000 bytes=2720000 ns_per_call=65283
+greeting E raw-bytes n=20000 bytes=2720000 ns_per_call=6075
+greeting F array-join n=20000 bytes=2720000 ns_per_call=44397
+scaling concat k=10 n=200 bytes=32000 ns_per_call=6043
+scaling StringBuilder k=10 n=200 bytes=32000 ns_per_call=99350
+scaling raw-bytes k=10 n=200 bytes=32000 ns_per_call=8509
+scaling concat k=100 n=50 bytes=80000 ns_per_call=53253
+scaling StringBuilder k=100 n=50 bytes=80000 ns_per_call=756649
+scaling raw-bytes k=100 n=50 bytes=80000 ns_per_call=61545
+scaling concat k=1000 n=10 bytes=160000 ns_per_call=878882
+scaling StringBuilder k=1000 n=10 bytes=160000 ns_per_call=7195138
+scaling raw-bytes k=1000 n=10 bytes=160000 ns_per_call=640678
+scaling concat k=10000 n=3 bytes=480000 ns_per_call=171258131
+scaling StringBuilder k=10000 n=3 bytes=480000 ns_per_call=79812049
+scaling raw-bytes k=10000 n=3 bytes=480000 ns_per_call=6837844
+=== vm, run 2
+greeting candidates agree: yes
+greeting A concat n=20000 bytes=2720000 ns_per_call=3077
+greeting B one-expression n=20000 bytes=2720000 ns_per_call=2281
+greeting C StringBuilder n=20000 bytes=2720000 ns_per_call=71682
+greeting D StringBuilder-reused n=20000 bytes=2720000 ns_per_call=68499
+greeting E raw-bytes n=20000 bytes=2720000 ns_per_call=6544
+greeting F array-join n=20000 bytes=2720000 ns_per_call=90643
+scaling concat k=10 n=200 bytes=32000 ns_per_call=15429
+scaling StringBuilder k=10 n=200 bytes=32000 ns_per_call=269759
+scaling raw-bytes k=10 n=200 bytes=32000 ns_per_call=17466
+scaling concat k=100 n=50 bytes=80000 ns_per_call=160179
+scaling StringBuilder k=100 n=50 bytes=80000 ns_per_call=2074546
+scaling raw-bytes k=100 n=50 bytes=80000 ns_per_call=136337
+scaling concat k=1000 n=10 bytes=160000 ns_per_call=2787542
+scaling StringBuilder k=1000 n=10 bytes=160000 ns_per_call=19059133
+scaling raw-bytes k=1000 n=10 bytes=160000 ns_per_call=1168918
+scaling concat k=10000 n=3 bytes=480000 ns_per_call=520848274
+scaling StringBuilder k=10000 n=3 bytes=480000 ns_per_call=153271039
+scaling raw-bytes k=10000 n=3 bytes=480000 ns_per_call=11777718
+=== interpreter, run 3
+greeting candidates agree: yes
+greeting A concat n=20000 bytes=2720000 ns_per_call=8248
+greeting B one-expression n=20000 bytes=2720000 ns_per_call=9203
+greeting C StringBuilder n=20000 bytes=2720000 ns_per_call=174743
+greeting D StringBuilder-reused n=20000 bytes=2720000 ns_per_call=116083
+greeting E raw-bytes n=20000 bytes=2720000 ns_per_call=7120
+greeting F array-join n=20000 bytes=2720000 ns_per_call=80805
+scaling concat k=10 n=200 bytes=32000 ns_per_call=9979
+scaling StringBuilder k=10 n=200 bytes=32000 ns_per_call=164234
+scaling raw-bytes k=10 n=200 bytes=32000 ns_per_call=12271
+scaling concat k=100 n=50 bytes=80000 ns_per_call=117697
+scaling StringBuilder k=100 n=50 bytes=80000 ns_per_call=1201863
+scaling raw-bytes k=100 n=50 bytes=80000 ns_per_call=91724
+scaling concat k=1000 n=10 bytes=160000 ns_per_call=1261329
+scaling StringBuilder k=1000 n=10 bytes=160000 ns_per_call=10348320
+scaling raw-bytes k=1000 n=10 bytes=160000 ns_per_call=1055312
+scaling concat k=10000 n=3 bytes=480000 ns_per_call=230417331
+scaling StringBuilder k=10000 n=3 bytes=480000 ns_per_call=99323908
+scaling raw-bytes k=10000 n=3 bytes=480000 ns_per_call=8994817
+=== vm, run 3
+greeting candidates agree: yes
+greeting A concat n=20000 bytes=2720000 ns_per_call=5503
+greeting B one-expression n=20000 bytes=2720000 ns_per_call=4368
+greeting C StringBuilder n=20000 bytes=2720000 ns_per_call=143410
+greeting D StringBuilder-reused n=20000 bytes=2720000 ns_per_call=82793
+greeting E raw-bytes n=20000 bytes=2720000 ns_per_call=4625
+greeting F array-join n=20000 bytes=2720000 ns_per_call=45236
+scaling concat k=10 n=200 bytes=32000 ns_per_call=6667
+scaling StringBuilder k=10 n=200 bytes=32000 ns_per_call=106885
+scaling raw-bytes k=10 n=200 bytes=32000 ns_per_call=10007
+scaling concat k=100 n=50 bytes=80000 ns_per_call=69370
+scaling StringBuilder k=100 n=50 bytes=80000 ns_per_call=841212
+scaling raw-bytes k=100 n=50 bytes=80000 ns_per_call=64377
+scaling concat k=1000 n=10 bytes=160000 ns_per_call=1805615
+scaling StringBuilder k=1000 n=10 bytes=160000 ns_per_call=9058642
+scaling raw-bytes k=1000 n=10 bytes=160000 ns_per_call=740647
+scaling concat k=10000 n=3 bytes=480000 ns_per_call=367743174
+scaling StringBuilder k=10000 n=3 bytes=480000 ns_per_call=95852454
+scaling raw-bytes k=10000 n=3 bytes=480000 ns_per_call=7672786

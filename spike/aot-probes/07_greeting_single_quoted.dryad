@@ -1,0 +1,9 @@
+// The Greeting render with the failures of probes 03-06 avoided as far as
+// the language allows: one function, no calls, no intrinsics, no props
+// object, single-quoted attributes. Only string concatenation is left.
+// (No escaping: it cannot be written without intrinsics.)
+let name = "World";
+let out = "<section class='card'><h1>Hello, ";
+out = out + name;
+out = out + "</h1><button data-fern-on='click:UNSIGNED-SPIKE-PLACEHOLDER.Greeting.wave'>Wave</button></section>";
+print(out);

@@ -1,0 +1,9 @@
+// A call through a function value (CALL_VALUE), which the architecture
+// document already lists as unsupported under AOT.
+function Target() {
+    return "from Target";
+}
+function CallIt(f) {
+    return f();
+}
+print(CallIt(Target));

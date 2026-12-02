@@ -1,0 +1,2 @@
+// A string literal containing a double quote, as every HTML attribute does.
+print("<section class=\"card\">");

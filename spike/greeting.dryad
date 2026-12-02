@@ -1,0 +1,126 @@
+// spike/greeting.dryad
+//
+// SPIKE, NOT LIBRARY CODE. Hand-written stand-in for what the future
+// `.fern` -> Dryad compiler would emit for this component (README.md):
+//
+//     component Greeting(name) {
+//       <section class="card">
+//         <h1>Hello, {name}</h1>
+//         <button on:click="Greeting.wave">Wave</button>
+//       </section>
+//     }
+//
+// The file has two parts. Part 1 stands in for the Fern runtime (roadmap
+// step 4), which does not exist yet. Part 2 is the "compiler output".
+//
+// Rules from docs/architecture.md this file is written to respect:
+//   - one accumulator per render, no tree built, static parts are constants;
+//   - `{name}` goes through the escape function for its context (HTML text);
+//   - `on:click` becomes a `data-fern-on` attribute holding a token;
+//   - no function values (CALL_VALUE), no recursion, no try/catch, no `+=`,
+//     no implicit string conversion, no ternary.
+
+// ===========================================================================
+// Part 1: stand-in runtime. NOT production code.
+// ===========================================================================
+
+// HTML text escaping: & < > " '. Stand-in for the real runtime escape
+// function; it has no conformance tests and must not be reused as is.
+//
+// Dryad has no way to read a byte of a string directly, so the bytes are
+// copied into a scratch allocation and read with __buffer_get (the same
+// approach @std/text uses). Runs of safe bytes are copied with one
+// __bytes_to_string each rather than byte by byte. When nothing needs
+// escaping the input is returned unchanged and no string is built.
+//
+// All five escaped bytes are ASCII, so cutting the string at them never
+// splits a UTF-8 sequence. They are also all <= 62 ('>'), so one comparison
+// rejects letters and every non-ASCII byte.
+//
+// Total over its input: a non-string is never passed to a string intrinsic,
+// because those throw and Dryad has no try/catch to contain the throw.
+// What a non-string interpolation should render as is not decided by the
+// architecture document; this stand-in formats integers and renders any
+// other kind as the empty string.
+function Fern_EscapeText(value) {
+    let kind = __runtime_value_kind(value);
+    if (kind != "string") {
+        if (kind == "integer") {
+            return __int_to_string(value);
+        }
+        return "";
+    }
+    let n = __string_length(value);
+    if (n == 0) {
+        return value;
+    }
+    let src = __alloc_bytes(n);
+    __string_to_bytes(value, src, 0);
+    let out = "";
+    let runStart = 0;
+    let i = 0;
+    while (i < n) {
+        let b = __buffer_get(src, i);
+        if (b <= 62) {
+            let entity = "";
+            if (b == 60) {
+                entity = "&lt;";
+            } else if (b == 62) {
+                entity = "&gt;";
+            } else if (b == 38) {
+                entity = "&amp;";
+            } else if (b == 34) {
+                entity = "&quot;";
+            } else if (b == 39) {
+                entity = "&#39;";
+            }
+            if (entity != "") {
+                if (i > runStart) {
+                    out = out + __bytes_to_string(src, runStart, i - runStart);
+                }
+                out = out + entity;
+                runStart = i + 1;
+            }
+        }
+        i = i + 1;
+    }
+    if (runStart == 0) {
+        __free_bytes(src);
+        return value;
+    }
+    if (runStart < n) {
+        out = out + __bytes_to_string(src, runStart, n - runStart);
+    }
+    __free_bytes(src);
+    return out;
+}
+
+// PLACEHOLDER, NOT A SIGNATURE. The real token (roadmap step 7) is signed and
+// bound to the session and to the component instance state, so it changes
+// per request and cannot be folded into the static segments. This returns a
+// fixed marker so the render does the same number of appends the real one
+// will. It gives no protection at all.
+function Fern_SpikeEventToken(handler) {
+    return "UNSIGNED-SPIKE-PLACEHOLDER." + handler;
+}
+
+// ===========================================================================
+// Part 2: what the compiler would emit for `component Greeting(name)`.
+// ===========================================================================
+
+// Calling convention: Greeting(props, children) returns the markup string.
+//   props    - object with one key per declared prop: { name: <value> }.
+//   children - markup string for the default slot, or null. Greeting has no
+//              slot, so it is ignored.
+//
+// The static markup is three string literals. Each is compiled once into the
+// function's constant pool; a render only appends them. Whitespace between
+// elements in the template source is dropped (an assumed compiler policy).
+function Greeting(props, children) {
+    let out = "<section class=\"card\"><h1>Hello, ";
+    out = out + Fern_EscapeText(props.name);
+    out = out + "</h1><button data-fern-on=\"click:";
+    out = out + Fern_SpikeEventToken("Greeting.wave");
+    out = out + "\">Wave</button></section>";
+    return out;
+}

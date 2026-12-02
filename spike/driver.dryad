@@ -1,0 +1,124 @@
+// spike/driver.dryad
+//
+// SPIKE, NOT LIBRARY CODE. Calls Greeting(props, children) N times per case.
+//
+//   dryad [--vm] driver.dryad <N> [case]
+//
+// Cases: plain, hostile, long, empty, noop (default: all five, in that
+// order). `empty` renders with name = "", so the escape function returns
+// before doing any work; `noop` does not render at all.
+//
+// stdout is deterministic (markup, call count, byte count) so it can be
+// compared byte for byte between engines. Timing goes to stderr.
+
+import { Greeting } from "./greeting";
+import { Process_Arguments } from "@std/process";
+import { Text_ParseInt } from "@std/text";
+
+// Baseline with the same call shape as Greeting: measures the loop, the
+// props object and the call, without any rendering.
+function Noop(props, children) {
+    return "";
+}
+
+// 1024 bytes with nothing to escape.
+function LongName() {
+    let s = "";
+    let i = 0;
+    while (i < 64) {
+        s = s + "abcdefghijklmnop";
+        i = i + 1;
+    }
+    return s;
+}
+
+function NameFor(caseName) {
+    if (caseName == "hostile") {
+        return "<script>alert(\"x\")</script> & 'co'";
+    }
+    if (caseName == "long") {
+        return LongName();
+    }
+    if (caseName == "empty") {
+        return "";
+    }
+    return "World";
+}
+
+// Renders `n` times; returns the total number of bytes produced.
+function RenderMany(name, n) {
+    let total = 0;
+    let i = 0;
+    while (i < n) {
+        let markup = Greeting({ name: name }, null);
+        total = total + __string_length(markup);
+        i = i + 1;
+    }
+    return total;
+}
+
+function NoopMany(name, n) {
+    let total = 0;
+    let i = 0;
+    while (i < n) {
+        let markup = Noop({ name: name }, null);
+        total = total + __string_length(markup);
+        i = i + 1;
+    }
+    return total;
+}
+
+function RunCase(caseName, n) {
+    let name = NameFor(caseName);
+    let isNoop = caseName == "noop";
+    if (isNoop) {
+        print("case=noop markup=");
+    } else {
+        print("case=" + caseName + " markup=" + Greeting({ name: name }, null));
+    }
+
+    let started = __clock_gettime();
+    let total = 0;
+    if (isNoop) {
+        total = NoopMany(name, n);
+    } else {
+        total = RenderMany(name, n);
+    }
+    let elapsed = __clock_gettime() - started;
+
+    print("case=" + caseName + " calls=" + __int_to_string(n) + " bytes=" + __int_to_string(total));
+
+    let totalUs = __float_to_int(elapsed * 1000000.0);
+    let nsPerCall = 0;
+    if (n > 0) {
+        nsPerCall = __float_to_int(elapsed * 1000000000.0 / __int_to_float(n));
+    }
+    __write(2, "timing case=" + caseName + " n=" + __int_to_string(n)
+        + " total_us=" + __int_to_string(totalUs)
+        + " ns_per_call=" + __int_to_string(nsPerCall) + "\n");
+    return 0;
+}
+
+function Main() {
+    let args = Process_Arguments();
+    let n = 1;
+    if (__runtime_array_length(args) > 0) {
+        let parsed = Text_ParseInt(args[0], 10);
+        if (parsed[1] != null) {
+            print("error: N must be a base-10 integer");
+            return 1;
+        }
+        n = parsed[0];
+    }
+    if (__runtime_array_length(args) > 1) {
+        return RunCase(args[1], n);
+    }
+    RunCase("plain", n);
+    RunCase("hostile", n);
+    RunCase("long", n);
+    RunCase("empty", n);
+    RunCase("noop", n);
+    return 0;
+}
+
+Main();

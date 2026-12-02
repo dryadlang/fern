@@ -1,0 +1,4 @@
+// String + string, in one function, no calls.
+let a = "Hello, ";
+let b = "World";
+print(a + b);
