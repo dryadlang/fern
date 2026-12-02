@@ -93,7 +93,7 @@ export DRYAD=/path/to/source/src/build-release/bin/dryad
 spike/run.sh check      # same output on every engine? (seconds)
 spike/run.sh probes     # the AOT probes and the --vm probe (seconds)
 spike/run.sh builders   # string building comparison (about a minute)
-spike/run.sh bench      # timings, 5 repetitions (about 15 minutes)
+spike/run.sh bench      # timings, 5 repetitions (about 11 minutes here)
 spike/run.sh all        # all of the above
 ```
 
