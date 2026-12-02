@@ -1,0 +1,6 @@
+--- DRYAD_VM_MAX_STEPS=1000 dryad --vm vm-probe/local.dryad
+Error: VM step limit exceeded (set DRYAD_VM_MAX_STEPS, 0 = unlimited)
+(exit=1)
+--- DRYAD_VM_MAX_STEPS=1000 dryad --vm vm-probe/imported.dryad
+100000
+(exit=0)

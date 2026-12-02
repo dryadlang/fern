@@ -1,0 +1,6 @@
+// A user function called `main`.
+function main() {
+    print("from main");
+    return 0;
+}
+main();

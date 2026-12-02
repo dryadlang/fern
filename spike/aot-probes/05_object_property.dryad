@@ -1,0 +1,3 @@
+// Props object and property read.
+let props = { name: "World" };
+print(props.name);

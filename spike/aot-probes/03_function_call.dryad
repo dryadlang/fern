@@ -1,0 +1,11 @@
+// A direct call, by name, to a function in the same file.
+function Inner() {
+    return "from Inner";
+}
+function Outer() {
+    print("before call");
+    print(Inner());
+    print("after call");
+    return 0;
+}
+Outer();

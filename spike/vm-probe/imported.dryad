@@ -1,0 +1,3 @@
+// The same loop, in a function imported from another module.
+import { Spin } from "./spin";
+print(Spin(100000));

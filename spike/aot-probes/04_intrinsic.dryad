@@ -1,0 +1,2 @@
+// The intrinsic every string operation in @std/text starts with.
+print(__string_length("abc"));

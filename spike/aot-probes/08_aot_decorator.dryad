@@ -1,0 +1,7 @@
+// The other AOT route: @compile("AOT") plus a companion .so loaded by the
+// interpreter (dryad compile --aot --link -o 08_aot_decorator.so).
+@compile("AOT")
+function Join(a, b) {
+    return a + b;
+}
+print(Join("Hello, ", "World"));

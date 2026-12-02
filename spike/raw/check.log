@@ -1,0 +1,42 @@
+== identical output: interpreter and VM, N=100 per case ==
+exit=0 sha256=272b709ca62863ff876cc2895cd7a433ee8f526d7b538123e926c393d6b4445b interp-modules
+exit=0 sha256=272b709ca62863ff876cc2895cd7a433ee8f526d7b538123e926c393d6b4445b vm-modules
+exit=0 sha256=272b709ca62863ff876cc2895cd7a433ee8f526d7b538123e926c393d6b4445b interp-bundle
+exit=0 sha256=272b709ca62863ff876cc2895cd7a433ee8f526d7b538123e926c393d6b4445b vm-bundle
+
+== stdout of interp-modules (the reference) ==
+case=plain markup=<section class="card"><h1>Hello, World</h1><button data-fern-on="click:UNSIGNED-SPIKE-PLACEHOLDER.Greeting.wave">Wave</button></section>
+case=plain calls=100 bytes=13600
+case=hostile markup=<section class="card"><h1>Hello, &lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &#39;co&#39;</h1><button data-fern-on="click:UNSIGNED-SPIKE-PLACEHOLDER.Greeting.wave">Wave</button></section>
+case=hostile calls=100 bytes=19900
+case=long markup=<section class="card"><h1>Hello, abcdefghijklmnopabcdefghijklmnopabcdefghijklmnopabcdefghijklmnopabcdefghijklmnopabcdefghijklmnopabcdefghijklmnopabcdefghijklmnopabcdefghijklmnopabcdefghijklmnopabcdefghijklmnopabcdefghijklmn
+case=long calls=100 bytes=115500
+case=empty markup=<section class="card"><h1>Hello, </h1><button data-fern-on="click:UNSIGNED-SPIKE-PLACEHOLDER.Greeting.wave">Wave</button></section>
+case=empty calls=100 bytes=13100
+case=noop markup=
+case=noop calls=100 bytes=0
+
+== AOT: bytecode -> LLVM IR only (fails on any unsupported opcode, e.g. CALL_VALUE) ==
+Wrote LLVM IR for 11 function(s) to greeting_bundle.ll
+exit=0
+
+== AOT: analyze summary ==
+Summary:
+  Fast Path sites:  157
+  Slow Path sites:  210
+  Fast Path ratio:  42.8%
+
+== AOT: native executable from the bundle ==
+greeting_bundle.aot.ll:33:65: error: constant expression type mismatch: got type '[16 x i8]' but expected '[34 x i8]'
+   33 | @dryad_lit_Greeting_0 = private unnamed_addr constant [34 x i8] c"<section class=\"card\"><h1>Hello, \00"
+      |                                                                 ^
+1 error generated.
+Error: clang linking failed with exit code 1
+compile exit=1
+no executable produced; nothing to run
+
+== AOT: greeting.dryad with single-quoted attributes, one call ==
+interpreter: <section class='card'><h1>Hello, World</h1><button data-fern-on='click:UNSIGNED-SPIKE-PLACEHOLDER.Greeting.wave'>Wave</button></section>
+vm:          <section class='card'><h1>Hello, World</h1><button data-fern-on='click:UNSIGNED-SPIKE-PLACEHOLDER.Greeting.wave'>Wave</button></section>
+Linked native executable to greeting_single_quoted.aot (26360 bytes)
+aot:         null (exit=0)

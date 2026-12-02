@@ -1,0 +1,275 @@
+// spike/builders.dryad
+//
+// SPIKE, NOT LIBRARY CODE. Answers one question for the runtime design:
+// which way of building a string is cheapest in Dryad today?
+//
+//   dryad [--vm] builders.dryad <N>
+//
+// Part 1 builds the Greeting markup (5 segments, 136 bytes) N times with each
+// candidate. Part 2 appends a 16-byte segment K times into one string, to see
+// how each candidate scales with output size.
+//
+// Everything is in this one file on purpose: under `--vm` only functions
+// defined in the script being run execute as bytecode (see README.md).
+
+import { Process_Arguments } from "@std/process";
+import { Text_ParseInt, Text_Join, StringBuilder } from "@std/text";
+
+// --- Part 1: the five Greeting segments ------------------------------------
+
+// A. One accumulator, one `+` per append (what greeting.dryad does).
+function BuildConcat(name, token) {
+    let out = "<section class=\"card\"><h1>Hello, ";
+    out = out + name;
+    out = out + "</h1><button data-fern-on=\"click:";
+    out = out + token;
+    out = out + "\">Wave</button></section>";
+    return out;
+}
+
+// B. One expression.
+function BuildOneExpression(name, token) {
+    return "<section class=\"card\"><h1>Hello, " + name
+        + "</h1><button data-fern-on=\"click:" + token
+        + "\">Wave</button></section>";
+}
+
+// C. @std/text StringBuilder, one per render.
+function BuildStringBuilder(name, token) {
+    let sb = new StringBuilder(256);
+    sb.append("<section class=\"card\"><h1>Hello, ");
+    sb.append(name);
+    sb.append("</h1><button data-fern-on=\"click:");
+    sb.append(token);
+    sb.append("\">Wave</button></section>");
+    let out = sb.toString();
+    sb.dispose();
+    return out;
+}
+
+// D. @std/text StringBuilder, reused between renders.
+function BuildStringBuilderReused(sb, name, token) {
+    sb.clear();
+    sb.append("<section class=\"card\"><h1>Hello, ");
+    sb.append(name);
+    sb.append("</h1><button data-fern-on=\"click:");
+    sb.append(token);
+    sb.append("\">Wave</button></section>");
+    return sb.toString();
+}
+
+// E. The intrinsics StringBuilder is built on, used directly. The static
+// lengths (33, 33, 25) are what a compiler would precompute.
+function BuildRawBytes(name, token) {
+    let nameLen = __string_length(name);
+    let tokenLen = __string_length(token);
+    let total = 91 + nameLen + tokenLen;
+    let handle = __alloc_bytes(total);
+    __string_to_bytes("<section class=\"card\"><h1>Hello, ", handle, 0);
+    __string_to_bytes(name, handle, 33);
+    __string_to_bytes("</h1><button data-fern-on=\"click:", handle, 33 + nameLen);
+    __string_to_bytes(token, handle, 66 + nameLen);
+    __string_to_bytes("\">Wave</button></section>", handle, 66 + nameLen + tokenLen);
+    let out = __bytes_to_string(handle, 0, total);
+    __free_bytes(handle);
+    return out;
+}
+
+// F. Array of parts joined once.
+function BuildJoin(name, token) {
+    let parts = [
+        "<section class=\"card\"><h1>Hello, ",
+        name,
+        "</h1><button data-fern-on=\"click:",
+        token,
+        "\">Wave</button></section>"
+    ];
+    let joined = Text_Join(parts, "");
+    return joined[0];
+}
+
+function Report(label, n, elapsed, bytes) {
+    let nsPerCall = 0;
+    if (n > 0) {
+        nsPerCall = __float_to_int(elapsed * 1000000000.0 / __int_to_float(n));
+    }
+    print(label + " n=" + __int_to_string(n) + " bytes=" + __int_to_string(bytes)
+        + " ns_per_call=" + __int_to_string(nsPerCall));
+    return 0;
+}
+
+// Every candidate must produce the same bytes, or the timings compare
+// different work.
+function AllCandidatesAgree(name, token) {
+    let expected = BuildConcat(name, token);
+    let sb = new StringBuilder(256);
+    let reused = BuildStringBuilderReused(sb, name, token);
+    sb.dispose();
+    return BuildOneExpression(name, token) == expected
+        && BuildStringBuilder(name, token) == expected
+        && reused == expected
+        && BuildRawBytes(name, token) == expected
+        && BuildJoin(name, token) == expected;
+}
+
+function RunGreetingBuilders(n) {
+    let name = "World";
+    let token = "UNSIGNED-SPIKE-PLACEHOLDER.Greeting.wave";
+    let i = 0;
+    let bytes = 0;
+
+    if (AllCandidatesAgree(name, token)) {
+        print("greeting candidates agree: yes");
+    } else {
+        print("greeting candidates agree: NO");
+    }
+
+    let started = __clock_gettime();
+    i = 0;
+    bytes = 0;
+    while (i < n) {
+        bytes = bytes + __string_length(BuildConcat(name, token));
+        i = i + 1;
+    }
+    Report("greeting A concat", n, __clock_gettime() - started, bytes);
+
+    started = __clock_gettime();
+    i = 0;
+    bytes = 0;
+    while (i < n) {
+        bytes = bytes + __string_length(BuildOneExpression(name, token));
+        i = i + 1;
+    }
+    Report("greeting B one-expression", n, __clock_gettime() - started, bytes);
+
+    started = __clock_gettime();
+    i = 0;
+    bytes = 0;
+    while (i < n) {
+        bytes = bytes + __string_length(BuildStringBuilder(name, token));
+        i = i + 1;
+    }
+    Report("greeting C StringBuilder", n, __clock_gettime() - started, bytes);
+
+    let shared = new StringBuilder(256);
+    started = __clock_gettime();
+    i = 0;
+    bytes = 0;
+    while (i < n) {
+        bytes = bytes + __string_length(BuildStringBuilderReused(shared, name, token));
+        i = i + 1;
+    }
+    Report("greeting D StringBuilder-reused", n, __clock_gettime() - started, bytes);
+    shared.dispose();
+
+    started = __clock_gettime();
+    i = 0;
+    bytes = 0;
+    while (i < n) {
+        bytes = bytes + __string_length(BuildRawBytes(name, token));
+        i = i + 1;
+    }
+    Report("greeting E raw-bytes", n, __clock_gettime() - started, bytes);
+
+    started = __clock_gettime();
+    i = 0;
+    bytes = 0;
+    while (i < n) {
+        bytes = bytes + __string_length(BuildJoin(name, token));
+        i = i + 1;
+    }
+    Report("greeting F array-join", n, __clock_gettime() - started, bytes);
+    return 0;
+}
+
+// --- Part 2: K appends of 16 bytes into one string -------------------------
+
+function AppendConcat(k) {
+    let out = "";
+    let i = 0;
+    while (i < k) {
+        out = out + "0123456789abcdef";
+        i = i + 1;
+    }
+    return out;
+}
+
+function AppendStringBuilder(k) {
+    let sb = new StringBuilder(256);
+    let i = 0;
+    while (i < k) {
+        sb.append("0123456789abcdef");
+        i = i + 1;
+    }
+    let out = sb.toString();
+    sb.dispose();
+    return out;
+}
+
+// Capacity is known up front here, which a real page render would not have.
+function AppendRawBytes(k) {
+    let handle = __alloc_bytes(k * 16);
+    let i = 0;
+    while (i < k) {
+        __string_to_bytes("0123456789abcdef", handle, i * 16);
+        i = i + 1;
+    }
+    let out = __bytes_to_string(handle, 0, k * 16);
+    __free_bytes(handle);
+    return out;
+}
+
+function RunScaling(k, reps) {
+    let label = " k=" + __int_to_string(k);
+    let r = 0;
+    let bytes = 0;
+
+    let started = __clock_gettime();
+    r = 0;
+    bytes = 0;
+    while (r < reps) {
+        bytes = bytes + __string_length(AppendConcat(k));
+        r = r + 1;
+    }
+    Report("scaling concat" + label, reps, __clock_gettime() - started, bytes);
+
+    started = __clock_gettime();
+    r = 0;
+    bytes = 0;
+    while (r < reps) {
+        bytes = bytes + __string_length(AppendStringBuilder(k));
+        r = r + 1;
+    }
+    Report("scaling StringBuilder" + label, reps, __clock_gettime() - started, bytes);
+
+    started = __clock_gettime();
+    r = 0;
+    bytes = 0;
+    while (r < reps) {
+        bytes = bytes + __string_length(AppendRawBytes(k));
+        r = r + 1;
+    }
+    Report("scaling raw-bytes" + label, reps, __clock_gettime() - started, bytes);
+    return 0;
+}
+
+function Main() {
+    let args = Process_Arguments();
+    let n = 1000;
+    if (__runtime_array_length(args) > 0) {
+        let parsed = Text_ParseInt(args[0], 10);
+        if (parsed[1] != null) {
+            print("error: N must be a base-10 integer");
+            return 1;
+        }
+        n = parsed[0];
+    }
+    RunGreetingBuilders(n);
+    RunScaling(10, 200);
+    RunScaling(100, 50);
+    RunScaling(1000, 10);
+    RunScaling(10000, 3);
+    return 0;
+}
+
+Main();
