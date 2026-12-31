@@ -1,0 +1,8 @@
+// title: Markup as a string constant
+// group: Rendering a component
+// expect: <section class="card">
+// bytecode: 1
+//
+// The static parts of a template are string constants, and markup is full of
+// double quotes.
+print("<section class=\"card\">");

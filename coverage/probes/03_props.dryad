@@ -1,0 +1,8 @@
+// title: Reading a prop
+// group: Rendering a component
+// expect: World
+// bytecode: 1
+//
+// Props reach a component as one object: `Greeting({ name: "World" }, null)`.
+let props = { name: "World" };
+print(props.name);

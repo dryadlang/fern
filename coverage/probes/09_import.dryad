@@ -1,0 +1,9 @@
+// title: Calling a component in another module
+// group: Composing components
+// expect: 5000
+// bytecode: 1000
+//
+// Each `.fern` file compiles to its own module, so nearly every component
+// call crosses an import. The loop in `Child` is explained in 08_call.dryad.
+import { Child } from "./lib/child";
+print(Child());

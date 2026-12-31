@@ -1,0 +1,8 @@
+// title: A list of items
+// group: Rendering a component
+// expect: b
+// bytecode: 1
+//
+// `for item in items` needs an array and a way to read one element of it.
+let items = ["a", "b", "c"];
+print(items[1]);
