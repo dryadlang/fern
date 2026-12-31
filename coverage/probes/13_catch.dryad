@@ -1,0 +1,19 @@
+// title: Surviving an error in a handler
+// group: Serving requests
+// expect: caught
+// bytecode: 1
+//
+// One bad request must not take the server down. Here a number reaches an
+// intrinsic that wants a string, which is the kind of bug any handler can
+// have. Written with `try`/`catch`; if Dryad answers this some other way,
+// rewrite the probe to use it.
+function Handler(value) {
+    return __string_length(value);
+}
+let outcome = "not caught";
+try {
+    Handler(5);
+} catch (error) {
+    outcome = "caught";
+}
+print(outcome);

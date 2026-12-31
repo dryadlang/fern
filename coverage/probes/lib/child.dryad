@@ -1,0 +1,8 @@
+// Imported by ../09_import.dryad. The loop is explained in ../08_call.dryad.
+function Child() {
+    let i = 0;
+    while (i < 5000) {
+        i = i + 1;
+    }
+    return i;
+}

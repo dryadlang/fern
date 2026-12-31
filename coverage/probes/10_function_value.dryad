@@ -1,0 +1,19 @@
+// title: Passing a handler as a value
+// group: Composing components
+// expect: 5000
+// bytecode: 1000
+//
+// The HTTP server is given the function that answers a request, and event
+// dispatch picks a handler at run time. The loop is explained in
+// 08_call.dryad.
+function Handler() {
+    let i = 0;
+    while (i < 5000) {
+        i = i + 1;
+    }
+    return i;
+}
+function Dispatch(handler) {
+    return handler();
+}
+print(Dispatch(Handler));

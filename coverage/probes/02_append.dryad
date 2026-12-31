@@ -1,0 +1,11 @@
+// title: Appending to the output string
+// group: Rendering a component
+// expect: <h1>Hello</h1>
+// bytecode: 1
+//
+// A render is one string that grows: `out = out + piece`. No double quotes
+// here, so that this row does not depend on the one above.
+let out = "<h1>";
+out = out + "Hello";
+out = out + "</h1>";
+print(out);

@@ -1,0 +1,20 @@
+// title: Calling a component by name
+// group: Composing components
+// expect: 5000
+// bytecode: 1000
+//
+// A component that uses another one calls it directly, by name.
+//
+// The loop is there for the `bytecode:` line above (see ../run.sh): it takes
+// more than 1000 VM steps, and nothing else in the file does.
+function Child() {
+    let i = 0;
+    while (i < 5000) {
+        i = i + 1;
+    }
+    return i;
+}
+function Parent() {
+    return Child();
+}
+print(Parent());

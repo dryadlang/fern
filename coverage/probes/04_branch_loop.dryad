@@ -1,0 +1,17 @@
+// title: Branches and loops
+// group: Rendering a component
+// expect: 40
+// bytecode: 1
+//
+// `if` and `for` in a template become `if` and `while` in the output. Only
+// integers, additions and comparisons here, so that this row shows control
+// flow and nothing else: the sum of 6 to 10.
+let total = 0;
+let i = 1;
+while (i <= 10) {
+    if (i > 5) {
+        total = total + i;
+    }
+    i = i + 1;
+}
+print(total);

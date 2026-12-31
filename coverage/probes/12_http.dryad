@@ -1,0 +1,50 @@
+// title: Answering an HTTP request
+// group: Serving requests
+// expect: 200 hello /greeting
+// bytecode: 200
+// flags: --allow-net
+//
+// One request over 127.0.0.1, start to finish. Single-threaded: the client
+// connects and sends first (the kernel holds both), the server serves it,
+// then the client reads the answer.
+//
+// `Handler` is a few VM steps and parsing a request is many more, so with a
+// budget of 200 the run only finishes if the server was not run as bytecode.
+import { HttpServer, HttpResponse, HttpResponse_Parse, HttpServerResponse_Text, TcpClient_Connect } from "@std/net";
+import { Buffer_New, Buffer_FromString, Buffer_AsString, Buffer_Slice } from "@std/buffers";
+
+function Handler(request) {
+    return HttpServerResponse_Text(200, "hello " + request.path);
+}
+
+let server = new HttpServer("127.0.0.1", 0);
+let started = server.start();
+let line = "server did not start";
+if (started == null) {
+    let raw = "GET /greeting HTTP/1.1\r\nHost: localhost\r\n\r\n";
+    let client = TcpClient_Connect("127.0.0.1", server.port);
+    client.setTimeouts(3000, 3000);
+    client.send(Buffer_FromString(raw), 0, __string_length(raw));
+    server.acceptOne(Handler);
+
+    let buf = Buffer_New(4096);
+    let text = "";
+    let going = true;
+    while (going) {
+        let n = client.receive(buf, 0, 4096);
+        if (__runtime_value_kind(n) != "integer" || n <= 0) {
+            going = false;
+        } else {
+            text = text + Buffer_AsString(Buffer_Slice(buf, 0, n));
+        }
+    }
+    client.close();
+    server.stop();
+
+    line = "response did not parse";
+    let response = HttpResponse_Parse(text);
+    if (response instanceof HttpResponse) {
+        line = __int_to_string(response.statusCode) + " " + response.body;
+    }
+}
+print(line);

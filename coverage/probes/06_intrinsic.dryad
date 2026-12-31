@@ -1,0 +1,8 @@
+// title: Calling an intrinsic
+// group: Rendering a component
+// expect: 5
+// bytecode: 1
+//
+// The runtime is written on Dryad's intrinsics: there is no other way to
+// measure, copy or inspect a string.
+print(__string_length("World"));

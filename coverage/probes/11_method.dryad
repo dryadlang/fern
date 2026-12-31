@@ -1,0 +1,22 @@
+// title: Calling a method
+// group: Composing components
+// expect: 5000
+// bytecode: 1000
+//
+// Fern's own output is plain functions, but what it stands on is not:
+// `@std` (the HTTP server, buffers, text) is built from classes. The loop is
+// explained in 08_call.dryad.
+class Counter {
+    constructor() {
+        this.limit = 5000;
+    }
+    count() {
+        let i = 0;
+        while (i < this.limit) {
+            i = i + 1;
+        }
+        return i;
+    }
+}
+let counter = new Counter();
+print(counter.count());

@@ -1,0 +1,31 @@
+// title: Escaping text
+// group: Rendering a component
+// expect: &lt;b&gt; &amp; co
+// bytecode: 40
+//
+// What every `{expr}` goes through. Dryad cannot read a byte of a string in
+// place, so the bytes are copied out and looked at one by one. A stand-in:
+// three characters, no tests, not the escape function the runtime will have.
+function Escape(text) {
+    let n = __string_length(text);
+    let bytes = __alloc_bytes(n);
+    __string_to_bytes(text, bytes, 0);
+    let out = "";
+    let i = 0;
+    while (i < n) {
+        let b = __buffer_get(bytes, i);
+        if (b == 60) {
+            out = out + "&lt;";
+        } else if (b == 62) {
+            out = out + "&gt;";
+        } else if (b == 38) {
+            out = out + "&amp;";
+        } else {
+            out = out + __bytes_to_string(bytes, i, 1);
+        }
+        i = i + 1;
+    }
+    __free_bytes(bytes);
+    return out;
+}
+print(Escape("<b> & co"));
